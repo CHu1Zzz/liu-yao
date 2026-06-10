@@ -1,10 +1,11 @@
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import Divination from './pages/Divination'
 import Learn from './pages/Learn'
 import Practice from './pages/Practice'
+import Integrated from './pages/Integrated'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/divination" element={<Divination />} />
           <Route path="/learn" element={<Learn />} />
           <Route path="/practice" element={<Practice />} />
+          <Route path="/integrated" element={<Integrated />} />
         </Routes>
       </main>
       <Footer />
