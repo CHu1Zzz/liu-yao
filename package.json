@@ -2,7 +2,7 @@
   "name": "liu-yao",
   "version": "1.0.0",
   "type": "module",
-  "description": "六爻占卜网站",
+  "description": "A reviewable multi-tradition divination and reflection experience.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

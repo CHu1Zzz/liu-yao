@@ -1,95 +1,53 @@
 import { ENGINES } from '../engines'
 import { DIMENSIONS, DIMENSION_LABEL } from '../engines/schema'
 
-const statusLabel = {
-  pending: '等待',
-  running: '推演中',
-  done: '已完成',
+const STATUS_LABEL = {
+  pending: 'Waiting',
+  running: 'Interpreting',
+  done: 'Complete',
 }
 
-export default function EngineCard({ engineKey, verdict, status = 'pending', isSpeaking, critique, onClick, active }) {
+export default function EngineCard({ engineKey, verdict, status = 'pending', isSpeaking, critique }) {
   const config = ENGINES[engineKey]
   if (!config) return null
 
   return (
     <article
-      className="card"
-      onClick={onClick}
-      style={{
-        position: 'relative',
-        padding: 22,
-        borderColor: active || isSpeaking ? `${config.color}66` : undefined,
-        cursor: onClick ? 'pointer' : 'default',
-        opacity: status === 'pending' ? 0.58 : 1,
-        transition: 'opacity 180ms ease, border-color 180ms ease',
-      }}
+      className={`engine-card ${isSpeaking ? 'engine-card--speaking' : ''}`}
+      style={{ '--engine-color': config.color }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
-        <span
-          style={{
-            display: 'grid',
-            width: 42,
-            height: 42,
-            flex: '0 0 auto',
-            placeItems: 'center',
-            border: `1px solid ${config.color}66`,
-            borderRadius: '50%',
-            background: `${config.color}16`,
-            color: config.color,
-            fontFamily: 'var(--font-display)',
-            fontSize: 18,
-          }}
-        >
-          {config.icon}
-        </span>
-        <div style={{ flex: 1 }}>
-          <h3 style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 650 }}>{config.name}</h3>
-          <p className="text-caption">{config.desc}</p>
+      <div className="engine-card__head">
+        <span className="engine-card__icon" aria-hidden="true">{config.icon}</span>
+        <div className="engine-card__identity">
+          <h3>{config.name}</h3>
+          <p>{config.desc}</p>
         </div>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: status === 'done' ? 'var(--color-jade)' : 'var(--color-ink-48)', fontSize: 11 }}>
-          {status === 'running' && <Spinner color={config.color} />}
+        <span className={`engine-card__status engine-card__status--${status}`}>
+          {status === 'running' && <Spinner />}
           {status === 'done' && <span aria-hidden="true">✓</span>}
-          {statusLabel[status] || status}
+          {STATUS_LABEL[status] || status}
         </span>
       </div>
 
       {verdict && status === 'done' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 18 }}>
+        <div className="engine-card__scores">
           {DIMENSIONS.map(dimension => {
             const value = verdict.dimensions?.[dimension]
             return (
-              <div key={dimension} style={{ padding: '10px 8px', borderRadius: 10, background: 'rgba(255,255,255,.025)', textAlign: 'center' }}>
-                <span className="text-caption" style={{ display: 'block', marginBottom: 3 }}>{DIMENSION_LABEL[dimension]}</span>
-                <strong style={{ color: config.color, fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 400 }}>
-                  {value?.score ?? '—'}
-                </strong>
+              <div key={dimension}>
+                <span>{DIMENSION_LABEL[dimension]}</span>
+                <strong>{value?.score ?? '—'}</strong>
               </div>
             )
           })}
         </div>
       )}
 
-      {isSpeaking && critique && (
-        <p style={{ marginTop: 14, paddingTop: 13, borderTop: `1px solid ${config.color}40`, color: 'var(--color-ink-muted)', fontSize: 12, lineHeight: 1.65 }}>
-          {critique}
-        </p>
-      )}
+      {isSpeaking && critique && <p className="engine-card__voice">{critique}</p>}
     </article>
   )
 }
 
-function Spinner({ color }) {
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: 12,
-        height: 12,
-        border: `1.5px solid ${color}35`,
-        borderTopColor: color,
-        borderRadius: '50%',
-        animation: 'spin .8s linear infinite',
-      }}
-    />
-  )
+function Spinner() {
+  return <span className="engine-card__spinner" aria-hidden="true" />
 }

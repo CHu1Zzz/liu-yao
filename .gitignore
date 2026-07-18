@@ -7,6 +7,12 @@ coverage/
 .vite/
 *.tsbuildinfo
 
+# Shipped product artwork is source, not generated output
+!src/assets/
+!src/assets/**
+!public/
+!public/**
+
 # Runtime logs
 logs/
 *.log

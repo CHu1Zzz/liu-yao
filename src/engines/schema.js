@@ -1,23 +1,18 @@
-// 统一输出 schema：所有流派都必须产出这种结构
-// 便于辩论层和 UI 消费
-
-// 三大维度：事业、爱情、健康
+// Shared output schema consumed by every tradition and the report layer.
 export const DIMENSIONS = ['career', 'love', 'health']
 
-// 维度中文显示
 export const DIMENSION_LABEL = {
-  career: '事业',
-  love: '爱情',
-  health: '健康',
+  career: 'Path & Purpose',
+  love: 'Love & Connection',
+  health: 'Rhythm & Wellbeing',
 }
 
-// 趋势类型
 export const TREND = {
-  rising: '上升',
-  peak: '高峰',
-  stable: '平稳',
-  falling: '下降',
-  trough: '低谷',
+  rising: 'Opening',
+  peak: 'Strong',
+  stable: 'Steady',
+  falling: 'Narrowing',
+  trough: 'Restorative',
 }
 
 // 五行
@@ -28,7 +23,6 @@ export const WU_XING_SHENG = { 金: '水', 水: '木', 木: '火', 火: '土', �
 // 五行相克
 export const WU_XING_KE = { 金: '木', 木: '土', 土: '水', 水: '火', 火: '金' }
 
-// 创建一个标准化的输出
 export function createVerdict({ engine, engineName, score, trend, detail, advice, reasoning, confidence, meta }) {
   return {
     engine,
@@ -44,17 +38,14 @@ export function createVerdict({ engine, engineName, score, trend, detail, advice
   }
 }
 
-// 创建一个维度的标准结构
 export function createDimension(score, trend, detail, advice) {
   return { score, trend, detail, advice }
 }
 
-// 在 [0, 100] 区间内限制分数
 export function clampScore(s) {
   return Math.max(0, Math.min(100, Math.round(s)))
 }
 
-// 文本趋势 → 趋势 id
 export function trendFromText(text) {
   if (text.includes('升') || text.includes('旺') || text.includes('吉')) return 'rising'
   if (text.includes('高峰') || text.includes('极') || text.includes('盛')) return 'peak'

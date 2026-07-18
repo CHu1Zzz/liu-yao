@@ -179,19 +179,24 @@ export function determineYongShen(question) {
   if (!question) return { name: '妻财', description: '占一般之事以妻财为用神', reason: '未指明，占一般之事以妻财为用神' }
 
   const q = question.toLowerCase()
-  if (q.includes('官') || q.includes('工作') || q.includes('事业') || q.includes('担忧') || q.includes('疾病')) {
+  if (q.includes('官') || q.includes('工作') || q.includes('事业') || q.includes('担忧') || q.includes('疾病') ||
+      q.includes('work') || q.includes('career') || q.includes('job') || q.includes('health') || q.includes('illness') || q.includes('anxiety')) {
     return { name: '官鬼', description: '占官府、疾病、担忧之事', reason: '问事涉及官府/事业/疾病，取官鬼为用神' }
   }
-  if (q.includes('父母') || q.includes('长辈') || q.includes('房子') || q.includes('车子') || q.includes('文书')) {
+  if (q.includes('父母') || q.includes('长辈') || q.includes('房子') || q.includes('车子') || q.includes('文书') ||
+      q.includes('parent') || q.includes('contract') || q.includes('house') || q.includes('property') || q.includes('study')) {
     return { name: '父母', description: '占父母、文书、房屋、车辆', reason: '问事涉及父母/文书/房屋，取父母为用神' }
   }
-  if (q.includes('兄弟') || q.includes('姐妹') || q.includes('朋友') || q.includes('破财')) {
+  if (q.includes('兄弟') || q.includes('姐妹') || q.includes('朋友') || q.includes('破财') ||
+      q.includes('friend') || q.includes('sibling') || q.includes('competition') || q.includes('rival')) {
     return { name: '兄弟', description: '占兄弟姐妹、朋友、破财', reason: '问事涉及兄弟姐妹/朋友，取兄弟为用神' }
   }
-  if (q.includes('妻') || q.includes('钱') || q.includes('财运') || q.includes('食物')) {
+  if (q.includes('妻') || q.includes('钱') || q.includes('财运') || q.includes('食物') ||
+      q.includes('money') || q.includes('finance') || q.includes('income') || q.includes('partner') || q.includes('resource')) {
     return { name: '妻财', description: '占妻子、财运、食物', reason: '问事涉及妻子/财运/钱财，取妻财为用神' }
   }
-  if (q.includes('子') || q.includes('女') || q.includes('孙') || q.includes('医药') || q.includes('旅行')) {
+  if (q.includes('子') || q.includes('女') || q.includes('孙') || q.includes('医药') || q.includes('旅行') ||
+      q.includes('child') || q.includes('medicine') || q.includes('travel') || q.includes('creative')) {
     return { name: '子孙', description: '占子女、医药、福神', reason: '问事涉及子女/医药/福神，取子孙为用神' }
   }
   return { name: '妻财', description: '占一般之事以妻财为用神', reason: '未明确，以妻财为用神' }

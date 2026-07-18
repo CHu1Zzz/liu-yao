@@ -1,75 +1,82 @@
 import { Link } from 'react-router-dom'
+import orreryVisual from '../assets/arcana-consensus-orrery.svg'
 
 const schools = [
   {
     number: '01',
-    glyph: '甲子',
-    title: '八字命理',
-    description: '从四柱、十神与岁运中识别长期结构，回答趋势、资源与人生阶段。',
-    status: 'ACTIVE',
+    glyph: '☯',
+    title: 'BaZi · Four Pillars',
+    description: 'Reads the architecture beneath a life: season, capacity, recurring pressure, and the long horizon of change.',
+    status: 'LIVE',
   },
   {
     number: '02',
-    glyph: '紫垣',
-    title: '紫微斗数',
-    description: '以十二宫与星曜结构审视事业、关系及人生议题的重心变化。',
-    status: 'ACTIVE',
+    glyph: '✦',
+    title: 'Zi Wei Dou Shu',
+    description: 'Maps symbolic stars across life domains, revealing where attention gathers and where choices carry unusual weight.',
+    status: 'LIVE',
   },
   {
     number: '03',
-    glyph: '䷀',
-    title: '六爻纳甲',
-    description: '基于当下问题起卦，以世应、六亲、动变判断事件走向与条件。',
-    status: 'ACTIVE',
+    glyph: '☰',
+    title: 'Liu Yao',
+    description: 'Casts the present moment into six lines, tracing the forces already moving inside a specific question.',
+    status: 'LIVE',
   },
   {
     number: '04',
-    glyph: '九宫',
-    title: '奇门遁甲',
-    description: '从九宫、八门与时空关系分析具体选择、行动窗口和局势优劣。',
-    status: 'NEXT',
+    glyph: '▦',
+    title: 'Qi Men Dun Jia',
+    description: 'Examines timing, orientation, and strategic position to ask not only what is possible, but when movement is wise.',
+    status: 'IN STUDY',
   },
   {
     number: '05',
-    glyph: '体用',
-    title: '梅花易数',
-    description: '以时间或数字成卦，通过体用生克聚焦近期事件与应期信号。',
-    status: 'NEXT',
+    glyph: '◇',
+    title: 'Mei Hua Yi Shu',
+    description: 'Turns number and moment into pattern, seeking the subtle relationship between essence, use, and response.',
+    status: 'IN STUDY',
   },
   {
     number: '06',
     glyph: 'XVII',
-    title: '塔罗象征',
-    description: '借由牌阵与象征关系补充心理动因、盲点与可实践的行动建议。',
-    status: 'ACTIVE',
+    title: 'Tarot',
+    description: 'Adds a symbolic and psychological mirror: motive, shadow, possibility, and the story a choice is becoming.',
+    status: 'LIVE',
   },
 ]
 
 const process = [
   {
     step: 'I',
-    symbol: '⌁',
-    title: '提出问题',
-    description: '明确主题、现实选项与时间范围，系统先检查输入质量。',
+    symbol: '◇',
+    title: 'Shape the question',
+    description: 'A reading begins by giving uncertainty a boundary: the choice, the horizon, and the life it may touch.',
   },
   {
     step: 'II',
-    symbol: '六',
-    title: '独立推演',
-    description: '各体系只读取标准化输入，互不参考彼此的结论。',
+    symbol: '04',
+    title: 'Read independently',
+    description: 'Each active tradition receives the same brief and forms its view without seeing another school’s answer.',
   },
   {
     step: 'III',
     symbol: '≠',
-    title: '对齐证据',
-    description: '系统按主题与时间窗整理支持、反对和条件性意见。',
+    title: 'Make tension visible',
+    description: 'Agreement, dissent, and changes of position are recorded as a sequence you can revisit—not hidden in an average.',
   },
   {
     step: 'IV',
-    symbol: '合',
-    title: '形成合参',
-    description: '呈现方向、置信度与关键分歧，不把复杂判断压成一句吉凶。',
+    symbol: 'ONE',
+    title: 'Form a living synthesis',
+    description: 'The report offers direction, confidence, minority views, and one grounded action without pretending the future is fixed.',
   },
+]
+
+const principles = [
+  ['Independence', 'Each tradition speaks before it listens.'],
+  ['Traceability', 'Every conclusion keeps the path that formed it.'],
+  ['Humility', 'Dissent remains visible when certainty would be dishonest.'],
 ]
 
 export default function Home() {
@@ -78,28 +85,26 @@ export default function Home() {
       <section className="home-hero">
         <div className="container home-hero__grid">
           <div className="home-hero__copy animate-fade-up">
-            <span className="home-hero__status">Four engines live · Two in development</span>
+            <span className="home-hero__status">Four engines live · Two traditions in study</span>
             <p className="section-kicker">Six traditions · One evidence trail</p>
             <h1 className="home-hero__title">
-              六派看见
-              <span>同一问题</span>
+              The future is not
+              <span>one voice.</span>
             </h1>
             <p className="home-hero__lead">
-              八字、紫微、六爻、奇门、梅花与塔罗分别推演。
-              我们对齐时间与证据，保留分歧，给你一份可追溯的合参报告。
+              Where one tradition sees structure, another sees timing, motive, or change.
+              Arcana Consensus lets them disagree—then shows you the path toward a clearer choice.
             </p>
             <div className="home-hero__actions">
               <Link to="/integrated" className="btn-primary">
-                开始合参体验 <span className="btn-arrow" aria-hidden="true">→</span>
+                Begin a reading <span className="btn-arrow" aria-hidden="true">→</span>
               </Link>
-              <a href="#methodology" className="btn-secondary">
-                了解方法
-              </a>
+              <a href="#methodology" className="btn-secondary">Explore the method</a>
             </div>
-            <div className="home-hero__proof" aria-label="产品原则">
-              <span>独立引擎</span>
-              <span>结果可复现</span>
-              <span>分歧不隐藏</span>
+            <div className="home-hero__proof" aria-label="Product principles">
+              <span>Independent lenses</span>
+              <span>Reviewable reasoning</span>
+              <span>Dissent preserved</span>
             </div>
           </div>
 
@@ -107,13 +112,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="trust-rail" aria-label="产品能力">
+      <section className="trust-rail" aria-label="Reading capabilities">
         <div className="container trust-rail__inner">
           {[
-            ['6', '传统体系统一协议'],
-            ['4', '现有确定性引擎'],
-            ['100%', '结构化证据链'],
-            ['0', '不强行抹平分歧'],
+            ['06', 'traditions in one council'],
+            ['04', 'deterministic engines live'],
+            ['02', 'reviewable reasoning rounds'],
+            ['∞', 'room for honest uncertainty'],
           ].map(([value, label]) => (
             <div className="trust-stat" key={label}>
               <strong>{value}</strong>
@@ -123,14 +128,31 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="page-section" id="methodology">
+      <section className="page-section home-manifesto">
+        <div className="container home-manifesto__grid">
+          <div>
+            <p className="section-kicker">A quieter kind of clarity</p>
+            <h2 className="display-section">A reading should reveal its reasoning, not demand your belief.</h2>
+          </div>
+          <div className="home-manifesto__principles">
+            {principles.map(([title, description], index) => (
+              <article key={title}>
+                <span>0{index + 1}</span>
+                <div><h3>{title}</h3><p>{description}</p></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="page-section page-section--light" id="methodology">
         <div className="container">
           <div className="section-heading">
             <p className="section-kicker">The council</p>
-            <h2 className="display-section">六种视角，各自成立</h2>
+            <h2 className="display-section">Six ways of seeing.<br />None mistaken for the whole.</h2>
             <p className="text-muted">
-              命理结构、易学事件与象征叙事各有边界。系统只在适用范围内使用它们，
-              不用一个答案覆盖所有问题。
+              Destiny structure, event divination, strategic timing, and symbolic psychology each have a boundary.
+              The council respects those boundaries before it seeks common ground.
             </p>
           </div>
           <div className="school-grid">
@@ -147,13 +169,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="page-section page-section--light">
+      <section className="page-section">
         <div className="container">
           <div className="section-heading section-heading--center">
-            <p className="section-kicker">How it works</p>
-            <h2 className="display-section">不是投票，是合参</h2>
+            <p className="section-kicker">The path of a reading</p>
+            <h2 className="display-section">Not a vote. A conversation with a memory.</h2>
             <p className="text-muted">
-              系统区分“方向一致”与“判断可靠”，让用户看见结论从哪里来。
+              The process keeps both the answer and the movement that shaped it, so you can return to the moment where the traditions parted.
             </p>
           </div>
           <div className="process-grid">
@@ -173,36 +195,38 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="page-section">
+      <section className="page-section page-section--light">
         <div className="container">
           <div className="consensus-panel">
             <div className="consensus-panel__copy">
               <p className="section-kicker">Consensus, with dissent</p>
-              <h2 className="display-section">一致意见之外，分歧更有价值</h2>
+              <h2 className="display-section">The minority view may hold the question you have not asked yet.</h2>
               <p>
-                同一个选择可能短期有利、长期承压。合参报告会拆开主题、时间与条件，
-                同时保留少数意见，而不是输出模糊的平均分。
+                A choice can be promising in the near term and costly over time. The report separates direction,
+                intensity, and uncertainty—then preserves the school that saw the matter differently.
               </p>
               <Link to="/integrated" className="btn-secondary">
-                查看合参流程 <span className="btn-arrow" aria-hidden="true">→</span>
+                See the reading experience <span className="btn-arrow" aria-hidden="true">→</span>
               </Link>
             </div>
-            <div className="consensus-panel__report" aria-label="合参报告示意">
-              <p className="section-kicker">Reading 0246 · Preview</p>
+            <div className="consensus-panel__report" aria-label="Sample consensus report">
+              <p className="section-kicker">Reading 0246 · A living record</p>
               {[
-                ['行动窗口', 78, '较强'],
-                ['资源条件', 64, '中等'],
-                ['长期稳定', 42, '分歧'],
-                ['输入质量', 88, '良好'],
+                ['Opening to act', 78, 'Strong'],
+                ['Conditions in place', 64, 'Emerging'],
+                ['Long-range stability', 42, 'Contested'],
+                ['Question clarity', 88, 'Clear'],
               ].map(([label, width, value]) => (
                 <div className="report-row" key={label}>
                   <span className="report-row__label">{label}</span>
-                  <span className="report-row__track" aria-hidden="true">
-                    <span style={{ width: `${width}%` }} />
-                  </span>
+                  <span className="report-row__track" aria-hidden="true"><span style={{ width: `${width}%` }} /></span>
                   <span className="report-row__value">{value}</span>
                 </div>
               ))}
+              <div className="sample-dissent">
+                <span>Minority note</span>
+                <p>Timing appears open, but the long horizon asks for one more proof before commitment.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -210,14 +234,13 @@ export default function Home() {
 
       <section className="closing-cta">
         <div className="closing-cta__inner">
-          <p className="section-kicker">Begin a reading</p>
-          <h2 className="display-section">让问题变得更清楚</h2>
+          <p className="section-kicker">Begin where certainty ends</p>
+          <h2 className="display-section">Let the question become more honest.</h2>
           <p>
-            当前体验由四个已接入引擎完成；奇门与梅花将在通过规则验证后加入，
-            不用占位结果冒充正式判断。
+            Four verified engines are available today. Qi Men and Mei Hua will enter the council only after their rules and explanations meet the same standard.
           </p>
           <Link to="/integrated" className="btn-primary">
-            开始合参体验 <span className="btn-arrow" aria-hidden="true">→</span>
+            Begin a reading <span className="btn-arrow" aria-hidden="true">→</span>
           </Link>
         </div>
       </section>
@@ -226,43 +249,17 @@ export default function Home() {
 }
 
 function OracleVisual() {
-  const nodes = ['八字', '紫微', '六爻', '奇门', '梅花', '塔罗']
   return (
-    <div className="oracle-visual animate-fade-up animate-fade-up--delay-2" aria-label="六派合参星盘视觉">
-      <span className="hero-coordinate hero-coordinate--top">N 31°14′ · E 121°28′</span>
-      <span className="hero-coordinate hero-coordinate--bottom">READING / 2026.07</span>
-      <div className="oracle-visual__halo" aria-hidden="true" />
-      <div className="oracle-visual__orbit" aria-hidden="true">
-        {nodes.map(node => <span className="oracle-node" key={node}>{node}</span>)}
-      </div>
-      <div className="oracle-visual__core" aria-hidden="true">
-        <strong>合</strong>
-        <small>Consensus</small>
-      </div>
-
-      <div className="artifact-card artifact-card--hex" aria-hidden="true">
-        <div className="artifact-card__label"><span>Liu Yao</span><span>䷿</span></div>
-        <div className="hex-lines">
-          <span className="hex-line hex-line--solid" />
-          <span className="hex-line" />
-          <span className="hex-line hex-line--solid" />
-          <span className="hex-line" />
-          <span className="hex-line" />
-          <span className="hex-line hex-line--solid" />
-        </div>
-      </div>
-
-      <div className="artifact-card artifact-card--qimen" aria-hidden="true">
-        <div className="artifact-card__label"><span>Qi Men</span><span>九宫</span></div>
-        <div className="qimen-grid">
-          {['巽', '离', '坤', '震', '中', '兑', '艮', '坎', '乾'].map(item => <span key={item}>{item}</span>)}
-        </div>
-      </div>
-
-      <div className="artifact-card artifact-card--tarot" aria-hidden="true">
-        <div className="artifact-card__label"><span>Tarot</span><span>XVII</span></div>
-        <div className="tarot-glyph">✦</div>
-      </div>
-    </div>
+    <figure className="oracle-artwork animate-fade-up animate-fade-up--delay-2">
+      <div className="oracle-artwork__aura" aria-hidden="true" />
+      <img
+        src={orreryVisual}
+        alt="An intricate celestial orrery connecting BaZi, Zi Wei, Liu Yao, Qi Men, Mei Hua, and Tarot around a consensus chamber"
+      />
+      <figcaption>
+        <span>THE ARCANA ORRERY</span>
+        <span>Six lenses orbit one question</span>
+      </figcaption>
+    </figure>
   )
 }
