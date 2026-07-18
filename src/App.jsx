@@ -9,7 +9,7 @@ import Integrated from './pages/Integrated'
 
 export default function App() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-shell min-h-screen flex flex-col">
       <Header />
       <main className="flex-1">
         <Routes>

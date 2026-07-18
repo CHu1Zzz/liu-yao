@@ -1,91 +1,95 @@
-// 引擎卡片:展示某个流派的产出
-
 import { ENGINES } from '../engines'
 import { DIMENSIONS, DIMENSION_LABEL } from '../engines/schema'
 
-export default function EngineCard({ engineKey, verdict, status, isSpeaking, critique, onClick, active }) {
-  if (!verdict) return null
+const statusLabel = {
+  pending: '等待',
+  running: '推演中',
+  done: '已完成',
+}
+
+export default function EngineCard({ engineKey, verdict, status = 'pending', isSpeaking, critique, onClick, active }) {
   const config = ENGINES[engineKey]
   if (!config) return null
 
   return (
-    <div
+    <article
+      className="card"
       onClick={onClick}
       style={{
-        background: 'var(--color-white)',
-        borderRadius: 'var(--radius-lg)',
-        padding: 24,
-        border: active ? `2px solid ${config.color}` : '1px solid var(--color-hairline)',
-        boxShadow: active ? 'var(--shadow-card-hover)' : 'var(--shadow-card)',
-        transition: 'all 0.3s',
         position: 'relative',
+        padding: 22,
+        borderColor: active || isSpeaking ? `${config.color}66` : undefined,
         cursor: onClick ? 'pointer' : 'default',
-        opacity: status === 'pending' ? 0.4 : status === 'running' ? 0.7 : 1,
+        opacity: status === 'pending' ? 0.58 : 1,
+        transition: 'opacity 180ms ease, border-color 180ms ease',
       }}
     >
-      {/* 头部 */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-        <div style={{
-          width: 44, height: 44,
-          borderRadius: '50%',
-          background: config.color,
-          color: 'white',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          fontSize: 20,
-          fontWeight: 600,
-        }}>{config.icon}</div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
+        <span
+          style={{
+            display: 'grid',
+            width: 42,
+            height: 42,
+            flex: '0 0 auto',
+            placeItems: 'center',
+            border: `1px solid ${config.color}66`,
+            borderRadius: '50%',
+            background: `${config.color}16`,
+            color: config.color,
+            fontFamily: 'var(--font-display)',
+            fontSize: 18,
+          }}
+        >
+          {config.icon}
+        </span>
         <div style={{ flex: 1 }}>
-          <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{config.name}</h3>
-          <p style={{ fontSize: 12, color: 'var(--color-ink-48)', margin: 0 }}>{config.desc}</p>
+          <h3 style={{ fontFamily: 'var(--font-body)', fontSize: 14, fontWeight: 650 }}>{config.name}</h3>
+          <p className="text-caption">{config.desc}</p>
         </div>
-        {status === 'running' && <Spinner color={config.color} />}
-        {status === 'done' && <span style={{ fontSize: 20 }}>✓</span>}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: status === 'done' ? 'var(--color-jade)' : 'var(--color-ink-48)', fontSize: 11 }}>
+          {status === 'running' && <Spinner color={config.color} />}
+          {status === 'done' && <span aria-hidden="true">✓</span>}
+          {statusLabel[status] || status}
+        </span>
       </div>
 
-      {/* 三维分数 */}
       {verdict && status === 'done' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {DIMENSIONS.map(dim => {
-            const d = verdict.dimensions[dim]
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 18 }}>
+          {DIMENSIONS.map(dimension => {
+            const value = verdict.dimensions?.[dimension]
             return (
-              <div key={dim} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 13, color: 'var(--color-ink-muted)' }}>{DIMENSION_LABEL[dim]}</span>
-                <span style={{ fontSize: 14, fontWeight: 600, color: config.color }}>{d.score} 分</span>
+              <div key={dimension} style={{ padding: '10px 8px', borderRadius: 10, background: 'rgba(255,255,255,.025)', textAlign: 'center' }}>
+                <span className="text-caption" style={{ display: 'block', marginBottom: 3 }}>{DIMENSION_LABEL[dimension]}</span>
+                <strong style={{ color: config.color, fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 400 }}>
+                  {value?.score ?? '—'}
+                </strong>
               </div>
             )
           })}
         </div>
       )}
 
-      {/* 正在发言 */}
       {isSpeaking && critique && (
-        <div style={{
-          marginTop: 12,
-          padding: 12,
-          background: 'var(--color-parchment)',
-          borderRadius: 8,
-          fontSize: 13,
-          color: 'var(--color-ink)',
-          lineHeight: 1.5,
-          borderLeft: `3px solid ${config.color}`,
-        }}>
-          💬 {critique}
-        </div>
+        <p style={{ marginTop: 14, paddingTop: 13, borderTop: `1px solid ${config.color}40`, color: 'var(--color-ink-muted)', fontSize: 12, lineHeight: 1.65 }}>
+          {critique}
+        </p>
       )}
-    </div>
+    </article>
   )
 }
 
 function Spinner({ color }) {
   return (
-    <div style={{
-      width: 16, height: 16,
-      border: `2px solid ${color}30`,
-      borderTopColor: color,
-      borderRadius: '50%',
-      animation: 'spin 0.8s linear infinite',
-    }}>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
+    <span
+      aria-hidden="true"
+      style={{
+        width: 12,
+        height: 12,
+        border: `1.5px solid ${color}35`,
+        borderTopColor: color,
+        borderRadius: '50%',
+        animation: 'spin .8s linear infinite',
+      }}
+    />
   )
 }

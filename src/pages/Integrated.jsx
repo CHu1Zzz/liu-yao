@@ -1,10 +1,4 @@
-// 整合页面: 多流派共占
-// 步骤 1: 输入
-// 步骤 2: 各流派分别起卦 (动画展示)
-// 步骤 3: 流派之间互相辩论
-// 步骤 4: 达成共识 + 多维度结果
-
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ENGINES, runAllEngines } from '../engines'
 import { runDebate, sortCritiques } from '../debate/consensus'
@@ -15,12 +9,11 @@ import DimensionBar from '../components/DimensionBar'
 
 const ENGINE_KEYS = ['bazi', 'ziwei', 'liuyao', 'tarot']
 
-// 步骤定义
 const STEPS = {
   INPUT: 'input',
-  ORACLE: 'oracle',     // 流派起卦
-  DEBATE: 'debate',     // 辩论
-  RESULT: 'result',     // 结果
+  ORACLE: 'oracle',
+  DEBATE: 'debate',
+  RESULT: 'result',
 }
 
 export default function Integrated() {
@@ -34,117 +27,74 @@ export default function Integrated() {
     birthHour: '',
     question: '',
   })
-
-  // 引擎状态
-  const [engineStatus, setEngineStatus] = useState({}) // 'pending' | 'running' | 'done'
+  const [engineStatus, setEngineStatus] = useState({})
   const [verdicts, setVerdicts] = useState({})
-  const [activeEngine, setActiveEngine] = useState(null) // 当前正在"说话"
-
-  // 辩论
+  const [activeEngine, setActiveEngine] = useState(null)
   const [critiques, setCritiques] = useState([])
   const [currentCritiqueIdx, setCurrentCritiqueIdx] = useState(-1)
   const [debateResult, setDebateResult] = useState(null)
-
-  // 最终结果
   const [summary, setSummary] = useState(null)
   const [selectedDim, setSelectedDim] = useState(null)
 
-  // === 处理输入 ===
   const updateInput = (key, value) => {
-    setInput(prev => ({ ...prev, [key]: value }))
+    setInput(previous => ({ ...previous, [key]: value }))
   }
 
-  // 默认值
-  useEffect(() => {
-    const now = new Date()
-    setInput(prev => ({
-      ...prev,
-      birthYear: now.getFullYear(),
-      birthMonth: now.getMonth() + 1,
-      birthDay: now.getDate(),
-      birthHour: now.getHours(),
-    }))
-  }, [])
+  const hasBirth = input.birthYear && input.birthMonth && input.birthDay && input.birthHour !== ''
+  const hasQuestion = input.question.trim().length >= 6
+  const canStart = Boolean(hasBirth && hasQuestion)
 
-  const canStart = input.birthYear && input.birthMonth && input.birthDay &&
-    input.birthHour !== '' && input.birthHour !== undefined
-
-  // === 开始起卦 ===
   const startOracle = async () => {
-    setStep(STEPS.ORACLE)
+    const birth = {
+      year: Number(input.birthYear),
+      month: Number(input.birthMonth),
+      day: Number(input.birthDay),
+      hour: Number(input.birthHour),
+    }
 
-    // 初始化状态
-    const initStatus = {}
-    ENGINE_KEYS.forEach(k => initStatus[k] = 'pending')
-    setEngineStatus(initStatus)
+    setStep(STEPS.ORACLE)
+    setEngineStatus(Object.fromEntries(ENGINE_KEYS.map(key => [key, 'pending'])))
     setVerdicts({})
     setActiveEngine(null)
 
-    // 依次起卦(有动画感)
-    const newVerdicts = {}
+    const results = runAllEngines({ birth, question: input.question.trim() })
     for (const key of ENGINE_KEYS) {
-      setEngineStatus(s => ({ ...s, [key]: 'running' }))
       setActiveEngine(key)
-      await sleep(900)
-      try {
-        const opts = { question: input.question }
-        if (ENGINES[key].needsBirth) {
-          opts.birth = {
-            year: parseInt(input.birthYear, 10),
-            month: parseInt(input.birthMonth, 10),
-            day: parseInt(input.birthDay, 10),
-            hour: parseInt(input.birthHour, 10),
-          }
-        }
-        const v = ENGINES[key].run(opts)
-        newVerdicts[key] = v
-        setVerdicts(prev => ({ ...prev, [key]: v }))
-      } catch (e) {
-        // 错误占位
-        newVerdicts[key] = { engine: key, error: e.message, dimensions: {} }
-      }
-      setEngineStatus(s => ({ ...s, [key]: 'done' }))
-      await sleep(300)
+      setEngineStatus(previous => ({ ...previous, [key]: 'running' }))
+      await sleep(320)
+      setVerdicts(previous => ({ ...previous, [key]: results[key] }))
+      setEngineStatus(previous => ({ ...previous, [key]: 'done' }))
     }
 
-    // 短暂停留
-    await sleep(800)
     setActiveEngine(null)
-
-    // 进入辩论
+    await sleep(420)
     setStep(STEPS.DEBATE)
-    runDebateAnimation(newVerdicts)
+    await animateDebate(results)
   }
 
-  // === 辩论动画 ===
-  const runDebateAnimation = (vs) => {
-    const result = runDebate(vs)
+  const animateDebate = async results => {
+    const result = runDebate(results)
     const sorted = sortCritiques(result.critiques)
     setDebateResult(result)
     setCritiques(sorted)
     setCurrentCritiqueIdx(-1)
 
-    // 逐条展示
-    let i = 0
-    const tick = () => {
-      if (i >= sorted.length) {
-        // 辩论结束,展示结果
-        setTimeout(() => {
-          const sum = generateFinalSummary(result.consensus)
-          setSummary(sum)
-          setStep(STEPS.RESULT)
-        }, 1200)
-        return
+    if (!sorted.length) {
+      await sleep(600)
+    } else {
+      for (let index = 0; index < sorted.length; index += 1) {
+        setCurrentCritiqueIdx(index)
+        setActiveEngine(sorted[index].engine)
+        await sleep(420)
       }
-      setCurrentCritiqueIdx(i)
-      setActiveEngine(sorted[i].engine)
-      i++
-      setTimeout(tick, 1400)
     }
-    setTimeout(tick, 800)
+
+    setActiveEngine(null)
+    setSummary(generateFinalSummary(result.consensus))
+    await sleep(360)
+    setStep(STEPS.RESULT)
   }
 
-  // === 重新开始 ===
   const reset = () => {
     setStep(STEPS.INPUT)
     setEngineStatus({})
@@ -159,24 +109,31 @@ export default function Integrated() {
 
   return (
     <div>
-      <Header step={step} />
+      <ExperienceHeader step={step} />
 
       {step === STEPS.INPUT && (
-        <InputForm input={input} updateInput={updateInput} onStart={startOracle} canStart={canStart} />
+        <InputForm
+          input={input}
+          updateInput={updateInput}
+          onStart={startOracle}
+          canStart={canStart}
+        />
       )}
+
       {step === STEPS.ORACLE && (
         <OracleStage status={engineStatus} verdicts={verdicts} activeEngine={activeEngine} />
       )}
+
       {step === STEPS.DEBATE && (
         <DebateStage
-          engineStatus={engineStatus}
+          status={engineStatus}
           verdicts={verdicts}
           activeEngine={activeEngine}
           critiques={critiques}
           currentIdx={currentCritiqueIdx}
-          debateResult={debateResult}
         />
       )}
+
       {step === STEPS.RESULT && (
         <ResultStage
           summary={summary}
@@ -190,179 +147,178 @@ export default function Integrated() {
   )
 }
 
-function Header({ step }) {
+function ExperienceHeader({ step }) {
   const steps = [
-    { key: STEPS.INPUT, label: '信息' },
-    { key: STEPS.ORACLE, label: '起卦' },
-    { key: STEPS.DEBATE, label: '辩论' },
-    { key: STEPS.RESULT, label: '共识' },
+    { key: STEPS.INPUT, label: '定义问题' },
+    { key: STEPS.ORACLE, label: '独立推演' },
+    { key: STEPS.DEBATE, label: '对齐分歧' },
+    { key: STEPS.RESULT, label: '合参报告' },
   ]
-  const currentIdx = steps.findIndex(s => s.key === step)
+  const currentIndex = steps.findIndex(item => item.key === step)
+
   return (
-    <section style={{ background: 'var(--color-parchment)', padding: '32px 24px' }}>
-      <div className="container" style={{ textAlign: 'center' }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 600, marginBottom: 8 }}>
-          多流派整合占卜
-        </h1>
-        <p style={{ fontSize: 14, color: 'var(--color-ink-muted)', marginBottom: 20 }}>
-          八字 · 紫微 · 六爻 · 塔罗 共同议事
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, alignItems: 'center' }}>
-          {steps.map((s, i) => {
-            const active = i === currentIdx
-            const done = i < currentIdx
-            return (
-              <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{
-                  width: 28, height: 28, borderRadius: '50%',
-                  background: active ? 'var(--color-primary)' : done ? '#10b981' : 'var(--color-white)',
-                  color: active || done ? 'white' : 'var(--color-ink-48)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 13, fontWeight: 600,
-                  border: active || done ? 'none' : '1px solid var(--color-hairline)',
-                }}>{done ? '✓' : i + 1}</div>
-                <span style={{ fontSize: 13, color: active ? 'var(--color-ink)' : 'var(--color-ink-48)', fontWeight: active ? 600 : 400 }}>{s.label}</span>
-                {i < steps.length - 1 && <span style={{ color: 'var(--color-ink-48)' }}>→</span>}
-              </div>
-            )
-          })}
-        </div>
+    <header className="experience-head">
+      <p className="section-kicker">Structured reading · Four active engines</p>
+      <h1>多流派合参</h1>
+      <p>四个现有引擎独立运行，奇门与梅花将在规则验证完成后接入。</p>
+      <div className="experience-steps" aria-label="合参进度">
+        {steps.map((item, index) => {
+          const done = index < currentIndex
+          const active = index === currentIndex
+          return (
+            <div
+              key={item.key}
+              className={[
+                'experience-step',
+                active ? 'experience-step--active' : '',
+                done ? 'experience-step--done' : '',
+              ].filter(Boolean).join(' ')}
+            >
+              <span className="experience-step__number">{done ? '✓' : index + 1}</span>
+              <span>{item.label}</span>
+            </div>
+          )
+        })}
       </div>
-    </section>
+    </header>
   )
 }
 
 function InputForm({ input, updateInput, onStart, canStart }) {
   return (
-    <section className="page-section page-section--white">
+    <section className="page-section">
       <div className="container--narrow">
-        <div className="card">
-          <h2 style={{ fontSize: 22, fontWeight: 600, marginBottom: 6 }}>基本信息</h2>
-          <p style={{ fontSize: 13, color: 'var(--color-ink-muted)', marginBottom: 24 }}>
-            八字与紫微需要出生时间,六爻与塔罗将以问题为主
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <FieldRow label="称呼">
+        <div className="card form-panel">
+          <div className="form-panel__head">
+            <p className="section-kicker">Reading brief</p>
+            <h2>先把问题说清楚</h2>
+            <p>明确的时间与问题会提升结果质量。称呼与传统计算性别为选填。</p>
+          </div>
+
+          <div className="form-grid">
+            <Field label="你希望如何称呼？">
               <input
+                className="field-control"
                 type="text"
+                aria-label="称呼"
                 value={input.name}
-                onChange={e => updateInput('name', e.target.value)}
-                placeholder="选填,如不填也可继续"
-                style={inputStyle}
+                onChange={event => updateInput('name', event.target.value)}
+                placeholder="选填"
+                autoComplete="name"
               />
-            </FieldRow>
-            <FieldRow label="性别(用于紫微/八字判断)">
-              <div style={{ display: 'flex', gap: 12 }}>
-                {['男', '女'].map(g => (
+            </Field>
+
+            <Field label="传统排盘计算字段（选填）">
+              <div className="segmented-control">
+                {['男', '女'].map(value => (
                   <button
-                    key={g}
-                    onClick={() => updateInput('gender', g)}
-                    style={{
-                      flex: 1, padding: '12px 0',
-                      borderRadius: 'var(--radius-md)',
-                      border: input.gender === g ? '2px solid var(--color-primary)' : '1px solid var(--color-hairline)',
-                      background: input.gender === g ? 'rgba(0,113,227,0.08)' : 'var(--color-white)',
-                      color: 'var(--color-ink)',
-                      fontSize: 15, cursor: 'pointer',
-                    }}
-                  >{g}</button>
+                    className={`segment ${input.gender === value ? 'segment--active' : ''}`}
+                    key={value}
+                    type="button"
+                    aria-pressed={input.gender === value}
+                    onClick={() => updateInput('gender', input.gender === value ? '' : value)}
+                  >
+                    {value}
+                  </button>
                 ))}
               </div>
-            </FieldRow>
+            </Field>
 
-            <div>
-              <label style={labelStyle}>出生时间 (公历)</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 10, marginTop: 8 }}>
-                <NumField label="年" value={input.birthYear} onChange={v => updateInput('birthYear', v)} placeholder="1990" />
-                <NumField label="月" value={input.birthMonth} onChange={v => updateInput('birthMonth', v)} placeholder="1-12" />
-                <NumField label="日" value={input.birthDay} onChange={v => updateInput('birthDay', v)} placeholder="1-31" />
-                <NumField label="时" value={input.birthHour} onChange={v => updateInput('birthHour', v)} placeholder="0-23" />
+            <Field label="出生时间（公历）">
+              <div className="birth-grid">
+                <NumberField label="出生年份" value={input.birthYear} onChange={value => updateInput('birthYear', value)} placeholder="年份" min="1900" max="2100" />
+                <NumberField label="出生月份" value={input.birthMonth} onChange={value => updateInput('birthMonth', value)} placeholder="月" min="1" max="12" />
+                <NumberField label="出生日期" value={input.birthDay} onChange={value => updateInput('birthDay', value)} placeholder="日" min="1" max="31" />
+                <NumberField label="出生小时" value={input.birthHour} onChange={value => updateInput('birthHour', value)} placeholder="时" min="0" max="23" />
               </div>
+            </Field>
+
+            <Field label="你现在最想理解的问题是什么？">
+              <textarea
+                className="field-control field-control--textarea"
+                aria-label="合参问题"
+                value={input.question}
+                onChange={event => updateInput('question', event.target.value)}
+                placeholder="例如：我应该在今年秋天接受新的工作机会，还是继续留在现在的岗位？"
+                maxLength={280}
+              />
+              <div className="text-caption" style={{ marginTop: 7, textAlign: 'right' }}>
+                {input.question.length}/280
+              </div>
+            </Field>
+
+            <div className="privacy-note">
+              <span aria-hidden="true">◇</span>
+              <span>当前版本在浏览器本地完成演算，不会上传你输入的出生资料。请勿输入他人的隐私信息。</span>
             </div>
 
-            <FieldRow label="想问的事 (可空)">
-              <textarea
-                value={input.question}
-                onChange={e => updateInput('question', e.target.value)}
-                placeholder="例如:近期事业运如何?感情发展?"
-                style={{ ...inputStyle, height: 80, resize: 'vertical', fontFamily: 'var(--font-body)' }}
-              />
-            </FieldRow>
+            <button className="btn-primary" type="button" onClick={onStart} disabled={!canStart}>
+              启动四派合参 <span className="btn-arrow" aria-hidden="true">→</span>
+            </button>
+            {!canStart && (
+              <p className="text-caption" style={{ textAlign: 'center' }}>
+                请完整填写出生日期时间，并输入至少 6 个字的问题。
+              </p>
+            )}
           </div>
-          <button
-            onClick={onStart}
-            disabled={!canStart}
-            style={{
-              marginTop: 24,
-              width: '100%', padding: '14px 0',
-              background: canStart ? 'var(--color-primary)' : 'var(--color-hairline)',
-              color: 'white', border: 'none',
-              borderRadius: 'var(--radius-pill)',
-              fontSize: 16, fontWeight: 500, cursor: canStart ? 'pointer' : 'not-allowed',
-            }}
-          >开启四派议事</button>
         </div>
       </div>
     </section>
   )
 }
 
-function FieldRow({ label, children }) {
+function Field({ label, children }) {
   return (
     <div>
-      <label style={labelStyle}>{label}</label>
-      <div style={{ marginTop: 8 }}>{children}</div>
+      <span className="field-label">{label}</span>
+      {children}
     </div>
   )
 }
 
-function NumField({ label, value, onChange, placeholder }) {
+function NumberField({ label, value, onChange, placeholder, min, max }) {
   return (
-    <div>
-      <input
-        type="number"
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        placeholder={placeholder}
-        style={{ ...inputStyle, padding: '12px', textAlign: 'center' }}
-      />
-      <div style={{ fontSize: 11, color: 'var(--color-ink-48)', textAlign: 'center', marginTop: 4 }}>{label}</div>
-    </div>
+    <input
+      className="field-control"
+      type="number"
+      aria-label={label}
+      value={value}
+      onChange={event => onChange(event.target.value)}
+      placeholder={placeholder}
+      min={min}
+      max={max}
+      inputMode="numeric"
+    />
   )
 }
 
-const inputStyle = {
-  width: '100%',
-  border: '1px solid var(--color-hairline)',
-  borderRadius: 'var(--radius-md)',
-  padding: '12px 16px',
-  fontSize: 15,
-  fontFamily: 'var(--font-body)',
-  outline: 'none',
-  background: 'var(--color-white)',
-}
-const labelStyle = {
-  fontSize: 13,
-  fontWeight: 500,
-  color: 'var(--color-ink-muted)',
+function StageIntro({ kicker, title, description }) {
+  return (
+    <div className="section-heading section-heading--center">
+      <p className="section-kicker">{kicker}</p>
+      <h2 className="display-section">{title}</h2>
+      <p className="text-muted">{description}</p>
+    </div>
+  )
 }
 
 function OracleStage({ status, verdicts, activeEngine }) {
   return (
     <section className="page-section page-section--light">
       <div className="container">
-        <h2 style={{ fontSize: 22, fontWeight: 600, textAlign: 'center', marginBottom: 8 }}>四派起卦</h2>
-        <p style={{ fontSize: 14, color: 'var(--color-ink-muted)', textAlign: 'center', marginBottom: 32 }}>
-          各派正在依据信息起卦排盘…
-        </p>
-        <div className="feature-grid">
+        <StageIntro
+          kicker="Independent calculation"
+          title="各自成盘，互不参考"
+          description="这里展示的是真实计算状态。引擎完成后才会进入合参层。"
+        />
+        <div className="engine-stage-grid">
           {ENGINE_KEYS.map(key => (
             <EngineCard
               key={key}
               engineKey={key}
               verdict={verdicts[key]}
               status={status[key]}
-              isSpeaking={activeEngine === key && status[key] === 'running'}
+              isSpeaking={activeEngine === key}
             />
           ))}
         </div>
@@ -371,60 +327,51 @@ function OracleStage({ status, verdicts, activeEngine }) {
   )
 }
 
-function DebateStage({ engineStatus, verdicts, activeEngine, critiques, currentIdx, debateResult }) {
+function DebateStage({ status, verdicts, activeEngine, critiques, currentIdx }) {
+  const visibleCritiques = critiques.slice(0, currentIdx + 1)
   const current = currentIdx >= 0 ? critiques[currentIdx] : null
+
   return (
     <section className="page-section page-section--light">
       <div className="container">
-        <h2 style={{ fontSize: 22, fontWeight: 600, textAlign: 'center', marginBottom: 8 }}>四派辩论</h2>
-        <p style={{ fontSize: 14, color: 'var(--color-ink-muted)', textAlign: 'center', marginBottom: 32 }}>
-          各派陈述观点,讨论不同见解,寻求共识
-        </p>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-          {/* 左侧: 引擎状态卡片 */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <StageIntro
+          kicker="Evidence alignment"
+          title="把差异说出来"
+          description="同主题、同时间范围内对照各派立场，记录支持、质疑与调整。"
+        />
+        <div className="debate-layout">
+          <div style={{ display: 'grid', gap: 12 }}>
             {ENGINE_KEYS.map(key => (
               <EngineCard
                 key={key}
                 engineKey={key}
                 verdict={verdicts[key]}
-                status={engineStatus[key]}
-                isSpeaking={activeEngine === key && current?.engine === key}
+                status={status[key]}
+                isSpeaking={activeEngine === key}
                 critique={current?.engine === key ? current.text : null}
               />
             ))}
           </div>
-
-          {/* 右侧: 辩论记录 */}
-          <div className="card" style={{ height: 'fit-content', maxHeight: 600, overflow: 'auto' }}>
-            <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>议事记录</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {critiques.slice(0, currentIdx + 1).map((c, i) => {
-                const config = ENGINES[c.engine]
-                return (
-                  <div key={i} style={{
-                    padding: 12,
-                    background: i === currentIdx ? 'rgba(0,113,227,0.06)' : 'var(--color-parchment)',
-                    borderRadius: 8,
-                    borderLeft: `3px solid ${config.color}`,
-                    animation: i === currentIdx ? 'slideIn 0.4s ease' : 'none',
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: config.color }}>{c.speaker}</span>
-                      <span style={{ fontSize: 11, color: 'var(--color-ink-48)' }}>
-                        第{c.round}轮 · {c.type === 'defend' ? '陈述' : c.type === 'challenge' ? '质疑' : c.type === 'mediate' ? '调和' : c.type === 'concede-up' ? '上调' : '下调'}
-                      </span>
-                    </div>
-                    <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--color-ink)', margin: 0 }}>{c.text}</p>
+          <div className="card debate-log" aria-live="polite">
+            <p className="section-kicker" style={{ marginBottom: 16 }}>Council log</p>
+            {visibleCritiques.length ? visibleCritiques.map((critique, index) => {
+              const config = ENGINES[critique.engine]
+              return (
+                <div
+                  className="debate-entry"
+                  style={{ '--engine-color': config.color }}
+                  key={`${critique.engine}-${critique.round}-${index}`}
+                >
+                  <div className="debate-entry__meta">
+                    <strong style={{ color: config.color }}>{critique.speaker}</strong>
+                    <span>第 {critique.round} 轮 · {critiqueType(critique.type)}</span>
                   </div>
-                )
-              })}
-              {currentIdx === -1 && (
-                <p style={{ fontSize: 13, color: 'var(--color-ink-48)', textAlign: 'center', padding: 20 }}>准备中…</p>
-              )}
-            </div>
-            <style>{`@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }`}</style>
+                  <p>{critique.text}</p>
+                </div>
+              )
+            }) : (
+              <p className="text-muted">正在对齐主题与时间范围…</p>
+            )}
           </div>
         </div>
       </div>
@@ -434,99 +381,97 @@ function DebateStage({ engineStatus, verdicts, activeEngine, critiques, currentI
 
 function ResultStage({ summary, debateResult, selectedDim, setSelectedDim, reset }) {
   if (!summary) return null
-  return (
-    <section className="page-section page-section--white">
-      <div className="container--narrow">
-        <h2 style={{ fontSize: 28, fontWeight: 600, textAlign: 'center', marginBottom: 6 }}>四派共识</h2>
-        <p style={{ fontSize: 14, color: 'var(--color-ink-muted)', textAlign: 'center', marginBottom: 32 }}>
-          历经多轮辩论,四派在以下三个维度上达成共识
-        </p>
 
-        {/* 三个维度条 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 32 }}>
-          {DIMENSIONS.map(dim => (
+  return (
+    <section className="page-section">
+      <div className="container--narrow">
+        <StageIntro
+          kicker={`Consensus report · ${debateResult?.issues?.length ?? 0} differences reviewed`}
+          title="合参结果"
+          description="点击任一主题查看四派立场。分数表示当前原型的综合趋势，不代表确定性预测。"
+        />
+
+        <div style={{ display: 'grid', gap: 12, marginBottom: 28 }}>
+          {DIMENSIONS.map(dimension => (
             <DimensionBar
-              key={dim}
-              dimension={dim}
-              score={summary[dim].score}
-              trend={summary[dim].trend}
-              agreement={summary[dim].agreement}
-              sources={summary[dim].sources}
-              active={selectedDim === dim}
-              onClick={() => setSelectedDim(selectedDim === dim ? null : dim)}
+              key={dimension}
+              dimension={dimension}
+              score={summary[dimension].score}
+              trend={summary[dimension].trend}
+              agreement={summary[dimension].agreement}
+              sources={summary[dimension].sources}
+              active={selectedDim === dimension}
+              onClick={() => setSelectedDim(selectedDim === dimension ? null : dimension)}
             />
           ))}
         </div>
 
-        {/* 选中维度的详细解读 */}
-        {selectedDim && <DimDetail dim={selectedDim} summary={summary} />}
+        {selectedDim ? (
+          <DimensionDetail dimension={selectedDim} summary={summary} />
+        ) : (
+          <ReportOverview summary={summary} />
+        )}
 
-        {/* 全部四派的详细解读 */}
-        {!selectedDim && <AllEnginesView summary={summary} />}
-
-        {/* 底部操作 */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 32 }}>
-          <button onClick={reset} className="btn-primary" style={{ width: '100%' }}>重新占卜</button>
-          <Link to="/" className="btn-secondary" style={{ width: '100%', textAlign: 'center' }}>返回首页</Link>
+        <div style={{ display: 'grid', gap: 10, marginTop: 26 }}>
+          <button type="button" onClick={reset} className="btn-primary">开始新的合参</button>
+          <Link to="/" className="btn-secondary">返回首页</Link>
         </div>
       </div>
     </section>
   )
 }
 
-function DimDetail({ dim, summary }) {
-  const s = summary[dim]
-  const dimLabel = DIMENSION_LABEL[dim]
+function DimensionDetail({ dimension, summary }) {
+  const detail = summary[dimension]
   return (
-    <div className="card" style={{ marginBottom: 24, border: '1px solid var(--color-primary)' }}>
-      <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 12 }}>{dimLabel} · 综合解读</h3>
-      <p style={{ fontSize: 14, color: 'var(--color-ink-muted)', lineHeight: 1.7, marginBottom: 16, whiteSpace: 'pre-line' }}>
-        {s.overview}
-      </p>
-      <div style={{ background: 'var(--color-parchment)', borderRadius: 'var(--radius-md)', padding: 16, marginTop: 12 }}>
-        <h4 style={{ fontSize: 13, fontWeight: 600, marginBottom: 8, color: 'var(--color-ink-muted)' }}>四派立场</h4>
-        {s.sources.map(src => {
-          const config = ENGINES[src.engine]
+    <article className="card">
+      <p className="section-kicker" style={{ marginBottom: 8 }}>Evidence breakdown</p>
+      <h3 style={{ marginBottom: 16, fontSize: '1.5rem' }}>{DIMENSION_LABEL[dimension]} · 四派立场</h3>
+      <p className="text-muted" style={{ whiteSpace: 'pre-line', marginBottom: 24 }}>{detail.overview}</p>
+      <div style={{ display: 'grid', gap: 14 }}>
+        {detail.sources.map(source => {
+          const config = ENGINES[source.engine]
           return (
-            <div key={src.engine} style={{ marginBottom: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <span style={{
-                  width: 22, height: 22, borderRadius: '50%',
-                  background: config.color, color: 'white',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 11,
-                }}>{config.icon}</span>
-                <span style={{ fontSize: 13, fontWeight: 600 }}>{src.engineName}</span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: config.color, marginLeft: 'auto' }}>{src.score} 分</span>
+            <div key={source.engine} style={{ paddingTop: 14, borderTop: '1px solid var(--color-hairline)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, marginBottom: 6 }}>
+                <strong style={{ color: config.color }}>{source.engineName}</strong>
+                <span style={{ color: 'var(--color-primary)' }}>{source.score}</span>
               </div>
-              <p style={{ fontSize: 12, color: 'var(--color-ink-muted)', lineHeight: 1.5, paddingLeft: 30, margin: 0 }}>{src.detail}</p>
+              <p className="text-muted" style={{ fontSize: '0.8rem' }}>{source.detail}</p>
             </div>
           )
         })}
       </div>
+    </article>
+  )
+}
+
+function ReportOverview({ summary }) {
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      {DIMENSIONS.map(dimension => (
+        <article className="card" key={dimension}>
+          <p className="section-kicker" style={{ marginBottom: 7 }}>{DIMENSION_LABEL[dimension]}</p>
+          <p className="text-muted" style={{ whiteSpace: 'pre-line', fontSize: '0.84rem' }}>
+            {summary[dimension].overview}
+          </p>
+        </article>
+      ))}
     </div>
   )
 }
 
-function AllEnginesView({ summary }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {DIMENSIONS.map(dim => {
-        const s = summary[dim]
-        return (
-          <div key={dim} className="card">
-            <h3 style={{ fontSize: 17, fontWeight: 600, marginBottom: 8 }}>{DIMENSION_LABEL[dim]} · 总览</h3>
-            <p style={{ fontSize: 14, color: 'var(--color-ink-muted)', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-line' }}>{s.overview}</p>
-          </div>
-        )
-      })}
-      <p style={{ fontSize: 12, color: 'var(--color-ink-48)', textAlign: 'center', marginTop: 8 }}>
-        点击上方任一维度卡片查看四派详细立场
-      </p>
-    </div>
-  )
+function critiqueType(type) {
+  const labels = {
+    defend: '陈述',
+    challenge: '质疑',
+    mediate: '调和',
+    'concede-up': '上调',
+    'concede-down': '下调',
+  }
+  return labels[type] || '记录'
 }
 
 function sleep(ms) {
-  return new Promise(r => setTimeout(r, ms))
+  return new Promise(resolve => setTimeout(resolve, ms))
 }
